@@ -158,7 +158,8 @@ struct db {
             {"cstdlib", {"cstdlib", "cstdlib.h"}, package_header::IGNORE},
             {"zlib", {"zlib.h"}, package_header::LIBRARY, {"z"}},
             {"mio", {"mio/mio.hpp", "mio/mmap.hpp"}, package_header::HEADER_ONLY},
-            {"fast_io", {"fast_io.h"}, package_header::HEADER_ONLY}
+            {"fast_io", {"fast_io.h"}, package_header::HEADER_ONLY},
+            {"jsoncons", {"jsoncons/json.hpp"}, package_header::HEADER_ONLY}
         };
 };
 
