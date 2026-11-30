@@ -4,9 +4,15 @@
 
 namespace cpp {
 
+using names = std::list<std::string>;
+
+struct module_dependency {
+    names requirements;
+    names provides;
+};
+
 struct package_dependency {
-    using names = std::list<std::string>;
-    names modules;
+    module_dependency modules;
     names includes;
 };
 
@@ -28,7 +34,7 @@ inline auto scan_package_dependency(std::filesystem::path p, std::size_t depth) 
         std::smatch m;
         std::regex_match(l, m, regex_modules);
         if(m.size() >= 2)
-            pd.modules.push_back(m[1].str());
+            pd.modules.requirements.push_back(m[1].str());
         std::regex_match(l, m, regex_includes);
         if(m.size() == 2)
             pd.includes.push_back(m[1].str());

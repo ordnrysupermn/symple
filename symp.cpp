@@ -231,7 +231,7 @@ struct project {
             auto pds = cpp::scan_package_dependency(source, defaults::modules_search_depth);
 
             printlnv2("    Dependencies:");
-            for(auto m: pds.modules) {
+            for(auto m: pds.modules.requirements) {
                 auto module_source = textfile::append_extension(m, defaults::module_extension);
                 auto ps = this->directory.find_file(module_source);
                 bool external = false;
