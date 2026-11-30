@@ -1,5 +1,7 @@
 #pragma once
 
+#include <jsoncons/json.hpp>
+
 #include "textfile.h"
 
 namespace cpp {
@@ -40,6 +42,29 @@ inline auto scan_package_dependency(std::filesystem::path p, std::size_t depth) 
             pd.includes.push_back(m[1].str());
      }
     return pd;
+}
+
+inline auto read_module_dependencies(std::filesystem::path p) {
+    module_dependency md;
+    std::ifstream is(p);
+    auto json = jsoncons::json::parse(is);
+    if(!json.is_object() || !json.contains("rules") || !json.at("rules").is_array())
+        return md;
+    for(auto const& rule : json.at("rules").array_range()) {
+        if(rule.contains("requires") && rule.at("requires").is_array()) {
+            for(auto const& module : rule.at("requires").array_range()) {
+                if(module.is_object() && module.contains("logical-name") && module.at("logical-name").is_string())
+                    md.requirements.push_back(module.at("logical-name").as<std::string>());
+            }
+        }
+        if(rule.contains("provides") && rule.at("provides").is_array()) {
+            for(auto const& module : rule.at("provides").array_range()) {
+                if(module.is_object() && module.contains("logical-name") && module.at("logical-name").is_string())
+                    md.provides.push_back(module.at("logical-name").as<std::string>());
+            }
+        }
+    }
+    return md;
 }
 
 } // cpp
