@@ -393,6 +393,7 @@ int main(int argc, char* argv[]) {
     std::filesystem::path root = ".";
     project p{{root}};
     bool build = true;
+    bool test_p1689 = false;
     std::string shebang;
     bool shebang_arg = false;
     std::string shebang_args;
@@ -428,6 +429,10 @@ int main(int argc, char* argv[]) {
                 build = false;
                 continue;
             }
+            if(s == "--test-p1689") {
+                test_p1689 = true;
+                continue;
+            }
             if(s == "--no-run") {
                 printlnv("Skipping run");
                 p.run_binary = false;
@@ -456,6 +461,16 @@ int main(int argc, char* argv[]) {
                 continue;
             }
         }
+    }
+    if(test_p1689) {
+        auto dependencies = cpp::read_module_dependencies("sample-p1689.json");
+        std::println("Requires:");
+        for(auto const&name: dependencies.requirements)
+            std::println("  {:}", name);
+        std::println("Provides:");
+        for(auto const&name: dependencies.provides)
+            std::println("  {:}", name);
+        return EXIT_SUCCESS;
     }
     if(!build)
         return EXIT_SUCCESS;
@@ -498,4 +513,3 @@ int main(int argc, char* argv[]) {
 
     return (p.compile(c) ? EXIT_SUCCESS : EXIT_FAILURE);
 }
-

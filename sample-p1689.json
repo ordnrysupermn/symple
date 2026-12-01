@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "provides": [
+        { "logical-name": "app" },
+        { "logical-name": "network" },
+        { "logical-name": "std" }
+      ]
+    }
+  ]
+}
