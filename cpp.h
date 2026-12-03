@@ -6,11 +6,18 @@
 
 namespace cpp {
 
+struct module {
+    std::string logical_name;
+    std::filesystem::path source_path;
+};
+
 using names = std::list<std::string>;
 
+using modules = std::list<module>;
+
 struct module_dependency {
-    names requirements;
-    names provides;
+    modules requirements;
+    modules provides;
 };
 
 struct package_dependency {
@@ -36,7 +43,7 @@ inline auto scan_package_dependency(std::filesystem::path p, std::size_t depth) 
         std::smatch m;
         std::regex_match(l, m, regex_modules);
         if(m.size() >= 2)
-            pd.modules.requirements.push_back(m[1].str());
+            pd.modules.requirements.push_back({m[1].str(), {}});
         std::regex_match(l, m, regex_includes);
         if(m.size() == 2)
             pd.includes.push_back(m[1].str());
@@ -53,14 +60,20 @@ inline auto read_module_dependencies(std::filesystem::path p) {
     for(auto const& rule : json.at("rules").array_range()) {
         if(rule.contains("requires") && rule.at("requires").is_array()) {
             for(auto const& module : rule.at("requires").array_range()) {
-                if(module.is_object() && module.contains("logical-name") && module.at("logical-name").is_string())
-                    md.requirements.push_back(module.at("logical-name").as<std::string>());
+                if(!module.is_object() || !module.contains("logical-name") || !module.at("logical-name").is_string())
+                    continue;
+                md.requirements.push_back({module.at("logical-name").as<std::string>(), {}});
+                if(module.contains("source-path") && module.at("source-path").is_string())
+                    md.requirements.back().source_path = module.at("source-path").as<std::string>();
             }
         }
         if(rule.contains("provides") && rule.at("provides").is_array()) {
             for(auto const& module : rule.at("provides").array_range()) {
-                if(module.is_object() && module.contains("logical-name") && module.at("logical-name").is_string())
-                    md.provides.push_back(module.at("logical-name").as<std::string>());
+                if(!module.is_object() || !module.contains("logical-name") || !module.at("logical-name").is_string())
+                    continue;
+                md.provides.push_back({module.at("logical-name").as<std::string>(), {}});
+                if(module.contains("source-path") && module.at("source-path").is_string())
+                    md.provides.back().source_path = module.at("source-path").as<std::string>();
             }
         }
     }

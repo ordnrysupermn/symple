@@ -3,6 +3,8 @@ import std;
 
 #include <cstdlib>
 
+#include <jsoncons/json.hpp>
+
 #include "build.h"
 #include "conan.h"
 #include "config.h"
@@ -232,7 +234,7 @@ struct project {
 
             printlnv2("    Dependencies:");
             for(auto m: pds.modules.requirements) {
-                auto module_source = textfile::append_extension(m, defaults::module_extension);
+                auto module_source = textfile::append_extension(m.logical_name, defaults::module_extension);
                 auto ps = this->directory.find_file(module_source);
                 bool external = false;
                 // module was not found locally, search in compiler path
@@ -252,7 +254,7 @@ struct project {
                     std::println("Using {:}", ps.front().string());
                 }
                 module_source = ps.front();
-                auto dpcm = build_directory/textfile::append_extension(m, defaults::precompiled_module_extension);
+                auto dpcm = build_directory/textfile::append_extension(m.logical_name, defaults::precompiled_module_extension);
                 printlnv2("        Adding dependent module: {:} -> {:}", object.string(), dpcm.string());
                 x.add_dependency(object, dpcm);
 
@@ -474,7 +476,7 @@ int main(int argc, char* argv[]) {
             std::println("  logical_name {:}", module.logical_name);
             std::println("  source_path {:}", module.source_path.string());
         }
-        return EXIT_SUCCESS;
+        return EXIT_SUCCESS; 
     }
     if(!build)
         return EXIT_SUCCESS;
