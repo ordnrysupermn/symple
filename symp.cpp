@@ -465,11 +465,15 @@ int main(int argc, char* argv[]) {
     if(test_p1689) {
         auto dependencies = cpp::read_module_dependencies("sample-p1689.json");
         std::println("Requires:");
-        for(auto const&name: dependencies.requirements)
-            std::println("  {:}", name);
+        for(auto const&module: dependencies.requirements) {
+            std::println("  logical_name {:}", module.logical_name);
+            std::println("  source_path {:}", module.source_path.string());
+        }
         std::println("Provides:");
-        for(auto const&name: dependencies.provides)
-            std::println("  {:}", name);
+        for(auto const&module: dependencies.provides) {
+            std::println("  logical_name {:}", module.logical_name);
+            std::println("  source_path {:}", module.source_path.string());
+        }
         return EXIT_SUCCESS;
     }
     if(!build)
