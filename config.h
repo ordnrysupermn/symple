@@ -11,6 +11,7 @@ namespace defaults {
     constexpr auto precompiled_module_extension = ".pcm";
     constexpr auto cpp_extension = ".cpp";
     constexpr auto object_extension = ".o";
+    constexpr auto dynamic_dependency_extension = ".ddi";
 
     constexpr auto directory = ".symp";
     constexpr auto build_directory = "build";

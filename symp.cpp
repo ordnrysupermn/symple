@@ -230,10 +230,11 @@ struct project {
             // means that it has to have an output file where we save the dependencies, similar to the .deps
             // file, and then we just need to sum those files up
             // in this version we will always scan all the files, but it is not optimal
+            auto mds = cpp::read_module_dependencies(c, source, object);
             auto pds = cpp::scan_package_dependency(source, defaults::modules_search_depth);
 
             printlnv2("    Dependencies:");
-            for(auto m: pds.modules.requirements) {
+            for(auto m: mds.requirements) {
                 auto module_source = textfile::append_extension(m.logical_name, defaults::module_extension);
                 auto ps = this->directory.find_file(module_source);
                 bool external = false;
