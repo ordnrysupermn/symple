@@ -38,6 +38,27 @@ struct compiler {
         printlnv("Creating dependencies for file: {:}: {:}", i.string(), c.get());
         return c.spawn(get_build_log());
     }
+    auto scan_module_dependencies(std::filesystem::path i, std::filesystem::path o) const {
+        compile::command c;
+        auto scanner = install_directory/"bin"/"clang-scan-deps";
+        c << compile::compiler(scanner.string())
+            << compile::custom("-format=p1689")
+            << compile::custom("-o")
+            << compile::custom(o.string())
+            << compile::custom(std::format("-dependency-target={:}", i.string()))
+            << compile::custom("--")
+            << compile::compiler(this->name)
+            << compile::std_standard(defaults::std_standard)
+            << compile::std_lib(defaults::std_lib)
+            << compile::includes(this->project_includes)
+            << compile::custom(std::format("-fprebuilt-module-path={:}", build_directory.string()))
+            << compile::compile_only()
+            << compile::custom(i.string())
+            << compile::archive("/dev/null");
+
+        printlnv("Scanning module dependencies for {:}: {:}", i.string(), c.get());
+        return c.spawn(get_build_log());
+    }
     auto compile_cpp(std::filesystem::path i, std::filesystem::path o) const {
         compile::command c;
         c << compile::compiler(this->name) << compile::std_standard(defaults::std_standard) << compile::std_lib(defaults::std_lib)
