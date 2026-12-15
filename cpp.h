@@ -51,7 +51,13 @@ inline auto scan_package_dependency(std::filesystem::path p, std::size_t depth) 
     return pd;
 }
 
-inline auto read_module_dependencies(std::filesystem::path p) {
+inline auto read_module_dependencies(auto const& compiler, std::filesystem::path source, std::filesystem::path p) {
+    auto r = compiler.scan_module_dependencies(source, p);
+    if(r != EXIT_SUCCESS) {
+        std::println("Compiler dependency scan failed for {:}", source.string());
+        textfile::cat(compiler.get_build_log());
+        return std::optional<module_dependency>{};
+    }
     module_dependency md;
     std::ifstream is(p);
     auto json = jsoncons::json::parse(is);
@@ -77,17 +83,5 @@ inline auto read_module_dependencies(std::filesystem::path p) {
             }
         }
     }
-    return md;
-}
-
-inline auto read_module_dependencies(auto const& compiler, std::filesystem::path source, std::filesystem::path p) {
-    auto r = compiler.scan_module_dependencies(source, p);
-    if(r != EXIT_SUCCESS) {
-        std::println("Compiler dependency scan failed for {:}", source.string());
-        textfile::cat(compiler.get_build_log());
-        return std::optional<module_dependency>{};
-    }
-    return std::optional<module_dependency>{read_module_dependencies(p)};
-}
-
+      return std::optional<module_dependency>{md};
 } // cpp
