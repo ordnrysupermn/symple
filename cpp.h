@@ -52,14 +52,14 @@ inline auto scan_package_dependency(std::filesystem::path p, std::size_t depth) 
 }
 
 inline auto read_module_dependencies(auto const& compiler, std::filesystem::path source, std::filesystem::path p) {
-    auto r = compiler.scan_module_dependencies(source, p);
+    auto [r, dependencies_file] = compiler.scan_module_dependencies(source, p);
     if(r != EXIT_SUCCESS) {
         std::println("Compiler dependency scan failed for {:}", source.string());
         textfile::cat(compiler.get_build_log());
         return module_dependency{};
     }
     module_dependency md;
-    std::ifstream is(p);
+    std::ifstream is(dependencies_file);
     auto json = jsoncons::json::parse(is);
     if(!json.is_object() || !json.contains("rules") || !json.at("rules").is_array())
         return md;
