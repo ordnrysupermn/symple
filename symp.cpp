@@ -192,27 +192,6 @@ struct project {
         return deps;
     }
 
-    auto call_compiler(environment::compiler &c, auto source) {
-        auto deps = get_build_directory()/source.filename();
-        deps.replace_extension(".p1689.json");
-        printlnv2("    Scanning compiler dependencies: {:}", source.string());
-        auto r = c.invoke(options::build_log,
-                compile::std_standard(defaults::std_standard),
-                compile::std_lib(defaults::std_lib),
-                compile::custom("-fdeps-format=p1689r5"),
-                compile::custom(std::format("-fdeps-file={}", deps.string())),
-                compile::custom(std::format("-fdeps-target={}", source.string())),
-                compile::custom(std::format("-fprebuilt-module-path={}", get_build_directory().string())),
-                compile::custom(source.string()),
-                compile::archive("/dev/null"));
-        if(r) {
-            std::println("Compiler dependency scan failed for {:}", source.string());
-            textfile::cat(options::build_log);
-            return std::optional<cpp::module_dependency>{};
-        }
-        return std::optional<cpp::module_dependency>{cpp::read_module_dependencies(deps)};
-    }
-
     auto compile(environment::compiler &c) {
         const auto start = std::chrono::steady_clock::now();
         build::executor x;
@@ -252,10 +231,6 @@ struct project {
             // file, and then we just need to sum those files up
             // in this version we will always scan all the files, but it is not optimal
             auto pds = cpp::scan_package_dependency(source, defaults::modules_search_depth);
-            auto module_dependencies = call_compiler(c, source);
-            if(!module_dependencies)
-                return false;
-            pds.modules = std::move(*module_dependencies);
 
             printlnv2("    Dependencies:");
             for(auto m: pds.modules.requirements) {
@@ -489,21 +464,7 @@ int main(int argc, char* argv[]) {
             }
         }
     }
-    if(test_p1689) {
-        auto dependencies = cpp::read_module_dependencies("sample-p1689.json");
-        std::println("Requires:");
-        for(auto const&module: dependencies.requirements) {
-            std::println("  logical_name {:}", module.logical_name);
-            std::println("  source_path {:}", module.source_path.string());
-        }
-        std::println("Provides:");
-        for(auto const&module: dependencies.provides) {
-            std::println("  logical_name {:}", module.logical_name);
-            std::println("  source_path {:}", module.source_path.string());
-        }
-        return EXIT_SUCCESS; 
-    }
-    if(!build)
+    if(!build && !test_p1689)
         return EXIT_SUCCESS;
 
     if(!p.create_build_directory()) {
@@ -521,6 +482,31 @@ int main(int argc, char* argv[]) {
     auto c = cs.front();
     c.build_directory = p.get_build_directory();
     printlnv("Detected compiler is: {:}, installed to: {:}", c.name, c.install_directory.string());
+    if(test_p1689) {
+        auto sources = p.directory.find_file(std::filesystem::path("environment.cpp"));
+        if(sources.empty()) {
+            std::println("Could not find environment.cpp to scan");
+            return EXIT_FAILURE;
+        }
+        auto source = sources.front();
+        auto dependencies_file = p.get_build_directory()/source.filename();
+        dependencies_file.replace_extension(".p1689.json");
+        auto dependencies = cpp::read_module_dependencies(c, source, dependencies_file);
+        if(!dependencies)
+            return EXIT_FAILURE;
+        std::println("Scanned {:}:", source.string());
+        std::println("Requires:");
+        for(auto const&module: dependencies->requirements) {
+            std::println("  logical_name {:}", module.logical_name);
+            std::println("  source_path {:}", module.source_path.string());
+        }
+        std::println("Provides:");
+        for(auto const&module: dependencies->provides) {
+            std::println("  logical_name {:}", module.logical_name);
+            std::println("  source_path {:}", module.source_path.string());
+        }
+        return EXIT_SUCCESS;
+    }
     auto print_includes = [](std::string_view pfx, auto const&is) {
             if(is.empty())
                 return;

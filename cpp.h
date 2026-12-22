@@ -80,4 +80,14 @@ inline auto read_module_dependencies(std::filesystem::path p) {
     return md;
 }
 
+inline auto read_module_dependencies(auto const& compiler, std::filesystem::path source, std::filesystem::path p) {
+    auto r = compiler.scan_module_dependencies(source, p);
+    if(r != EXIT_SUCCESS) {
+        std::println("Compiler dependency scan failed for {:}", source.string());
+        textfile::cat(compiler.get_build_log());
+        return std::optional<module_dependency>{};
+    }
+    return std::optional<module_dependency>{read_module_dependencies(p)};
+}
+
 } // cpp
