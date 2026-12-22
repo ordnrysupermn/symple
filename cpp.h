@@ -56,7 +56,7 @@ inline auto read_module_dependencies(auto const& compiler, std::filesystem::path
     if(r != EXIT_SUCCESS) {
         std::println("Compiler dependency scan failed for {:}", source.string());
         textfile::cat(compiler.get_build_log());
-        return std::optional<module_dependency>{};
+        return module_dependency{};
     }
     module_dependency md;
     std::ifstream is(p);
@@ -83,5 +83,6 @@ inline auto read_module_dependencies(auto const& compiler, std::filesystem::path
             }
         }
     }
-      return std::optional<module_dependency>{md};
+      return md;
+}
 } // cpp

@@ -230,7 +230,7 @@ struct project {
             // means that it has to have an output file where we save the dependencies, similar to the .deps
             // file, and then we just need to sum those files up
             // in this version we will always scan all the files, but it is not optimal
-            auto mds = cpp::read_module_dependencies(c, source, p);
+            auto mds = cpp::read_module_dependencies(c, source, object);
             auto pds = cpp::scan_package_dependency(source, defaults::modules_search_depth);
 
             printlnv2("    Dependencies:");
@@ -493,16 +493,14 @@ int main(int argc, char* argv[]) {
         auto dependencies_file = p.get_build_directory()/source.filename();
         dependencies_file.replace_extension(".p1689.json");
         auto dependencies = cpp::read_module_dependencies(c, source, dependencies_file);
-        if(!dependencies)
-            return EXIT_FAILURE;
         std::println("Scanned {:}:", source.string());
         std::println("Requires:");
-        for(auto const&module: dependencies->requirements) {
+        for(auto const&module: dependencies.requirements) {
             std::println("  logical_name {:}", module.logical_name);
             std::println("  source_path {:}", module.source_path.string());
         }
         std::println("Provides:");
-        for(auto const&module: dependencies->provides) {
+        for(auto const&module: dependencies.provides) {
             std::println("  logical_name {:}", module.logical_name);
             std::println("  source_path {:}", module.source_path.string());
         }
