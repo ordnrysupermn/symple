@@ -3,6 +3,8 @@ import std;
 
 #include <cstdlib>
 
+#include <jsoncons/json.hpp>
+
 #include "build.h"
 #include "conan.h"
 #include "config.h"
