@@ -231,8 +231,8 @@ struct project {
             auto pds = cpp::scan_package_dependency(source, defaults::modules_search_depth);
 
             printlnv2("    Dependencies:");
-            for(auto m: pds.modules) {
-                auto module_source = textfile::append_extension(m, defaults::module_extension);
+            for(auto m: pds.modules.requirements) {
+                auto module_source = textfile::append_extension(m.logical_name, defaults::module_extension);
                 auto ps = this->directory.find_file(module_source);
                 bool external = false;
                 // module was not found locally, search in compiler path
@@ -252,7 +252,7 @@ struct project {
                     std::println("Using {:}", ps.front().string());
                 }
                 module_source = ps.front();
-                auto dpcm = build_directory/textfile::append_extension(m, defaults::precompiled_module_extension);
+                auto dpcm = build_directory/textfile::append_extension(m.logical_name, defaults::precompiled_module_extension);
                 printlnv2("        Adding dependent module: {:} -> {:}", object.string(), dpcm.string());
                 x.add_dependency(object, dpcm);
 
